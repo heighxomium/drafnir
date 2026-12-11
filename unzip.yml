@@ -1,0 +1,59 @@
+name: Unzip to Fresh Repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_name:
+        description: 'Zip file already uploaded to repo root'
+        required: false
+        default: 'drafnir-main.zip'
+      source_zip_url:
+        description: 'Optional: URL to zip if you did not upload one (e.g. https://github.com/USER/OLD-REPO/archive/refs/heads/main.zip)'
+        required: false
+        default: ''
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout fresh repo
+        uses: actions/checkout@v4
+
+      - name: Get zip file
+        run: |
+          if [ -n "${{ inputs.source_zip_url }}" ]; then
+            curl -L -o drafnir-main.zip "${{ inputs.source_zip_url }}"
+          fi
+          ls -lh *.zip
+
+      - name: Unzip and flatten
+        run: |
+          set -e
+          ZIP_FILE="${{ inputs.zip_name }}"
+          if [ ! -f "$ZIP_FILE" ]; then
+            ZIP_FILE=$(ls *.zip | head -n 1)
+            echo "Using found zip: $ZIP_FILE"
+          fi
+          echo "Unzipping $ZIP_FILE"
+          unzip -o "$ZIP_FILE"
+
+          # GitHub zips have one top folder like drafnir-main/
+          TOP_DIR=$(unzip -Z1 "$ZIP_FILE" | cut -d/ -f1 | sort -u | head -n 1)
+          echo "Top folder: $TOP_DIR"
+
+          # Move everything up, including dotfiles like .gitignore
+          shopt -s dotglob
+          mv "$TOP_DIR"/* .
+          rmdir "$TOP_DIR"
+          rm "$ZIP_FILE"
+          ls -la
+
+      - name: Commit as fresh history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Fresh start: import from zip" || echo "Nothing to commit"
+          git push
