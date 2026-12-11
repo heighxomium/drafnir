@@ -1,6 +1,6 @@
 # Drafnir
 
-**Drafnir** (*i named it like that because i thought it was cool*) is a Python 3.9+ command-line tool for finding and fetching `SKILL.md` files from GitHub repositories. Add a repository as a source, browse the skills it contains, and fetch a skill when you need it. Drafnir ships with no skills of its own.
+A Python 3.9+ command-line tool for finding and fetching `SKILL.md` files from GitHub repositories. Add a repository as a source, browse the skills it contains, and fetch a skill when you need it. Drafnir ships with no skills of its own. i named it Drafnir because i thought it was cool.
 
 It uses Python's standard library at runtime. Downloaded files are never executed by Drafnir.
 
